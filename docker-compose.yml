@@ -1,0 +1,76 @@
+# ==========================================================
+# log4shell-lab-open : share-adda-api 기반 비교 실습 환경
+# 네트워크: labnet (internal:true) → 외부 인터넷 차단
+# 앱 포트: 8182 (application.properties 기본값)
+# ==========================================================
+
+services:
+
+  # MongoDB (share-adda-api가 MongoDB 필요)
+  mongo:
+    image: mongo:5.0
+    container_name: lab-mongo
+    networks:
+      - labnet
+
+  # 조건 ① : log4j 2.14.1 + JDK 8u181 (trustURLCodebase=true)
+  victim-v1:
+    build:
+      context: .
+      dockerfile: victim-v1/Dockerfile
+    container_name: victim-v1
+    ports:
+      - "8080:8182"
+    environment:
+      - spring.data.mongodb.uri=mongodb://mongo:27017/shareAddDatabase
+      - spring.data.mongodb.password=
+    depends_on:
+      - mongo
+    networks:
+      - labnet
+
+  # 조건 ②③ : log4j 2.14.1 + JDK 8u212 (trustURLCodebase=false)
+  victim-v2:
+    build:
+      context: .
+      dockerfile: victim-v2/Dockerfile
+    container_name: victim-v2
+    ports:
+      - "8081:8182"
+    environment:
+      - spring.data.mongodb.uri=mongodb://mongo:27017/shareAddDatabase
+      - spring.data.mongodb.password=
+    depends_on:
+      - mongo
+    networks:
+      - labnet
+
+  # 조건 ④ : log4j 2.17.1 + JDK 11 (대조군)
+  victim-v3:
+    build:
+      context: .
+      dockerfile: victim-v3/Dockerfile
+    container_name: victim-v3
+    ports:
+      - "8082:8182"
+    environment:
+      - spring.data.mongodb.uri=mongodb://mongo:27017/shareAddDatabase
+      - spring.data.mongodb.password=
+    depends_on:
+      - mongo
+    networks:
+      - labnet
+
+  # 공격자 : marshalsec(:1389) + Gadget LDAP(:1390) + HTTP(:8888)
+  attacker:
+    build:
+      context: ./attacker
+      dockerfile: Dockerfile
+    container_name: attacker
+    networks:
+      - labnet
+
+networks:
+  labnet:
+    driver: bridge
+    internal: true
