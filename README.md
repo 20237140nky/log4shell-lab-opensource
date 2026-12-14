@@ -445,8 +445,8 @@ docker exec victim-v2 cat /tmp/pwned-local
 ### trustURLCodebase 타임라인
 | JDK 버전 | 기본값 | 비고 |
 |----------|--------|------|
-| 8u121 미만 | 체크 없음 | RMI/CORBA/LDAP 모두 원격 로딩 허용 |
-| 8u121 ~ 8u181 | RMI/CORBA만 false | LDAP은 여전히 원격 로딩 가능 |
+| 8u121 미만 | property 자체가 없음 (암묵적으로 원격 로딩 허용) | RMI/CORBA/LDAP 모두 원격 로딩 허용 |
+| 8u121 ~ 8u181 | RMI만 false, CORBA(COS Naming)용은 별개 property | LDAP은 여전히 원격 로딩 가능 |
 | 8u191 이상 | 전부 false | LDAP 포함 원격 클래스 로딩 차단 |
 | 11.0.1 이상 | 전부 false | 동일 |
 
